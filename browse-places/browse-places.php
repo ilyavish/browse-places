@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Browse Places
  * Description: SEO-friendly, mobile-friendly place browser for hierarchical WordPress taxonomies.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: Codex
  * License: GPL-2.0-or-later
  * Text Domain: browse-places
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 }
 
 final class Browse_Places_Plugin {
-	const VERSION = '1.1.0';
+	const VERSION = '1.1.1';
 	const SHORTCODE = 'browse_places';
 
 	public function __construct() {
@@ -262,24 +262,60 @@ final class Browse_Places_Plugin {
 		return $promoted;
 	}
 
-	private function terms_from_slugs($slugs, $terms_by_id) {
-		if (empty($slugs)) {
+	private function terms_from_slugs($requested_terms, $terms_by_id) {
+		if (empty($requested_terms)) {
 			return array();
 		}
 
-		$terms_by_slug = array();
+		$terms_by_key = array();
 		foreach ($terms_by_id as $term) {
-			$terms_by_slug[$term->slug] = $term;
+			$aliases = array_merge(
+				array($term->slug, $term->name),
+				$this->term_aliases($term)
+			);
+
+			foreach ($aliases as $alias) {
+				$key = sanitize_title($alias);
+				if (!empty($key) && !isset($terms_by_key[$key])) {
+					$terms_by_key[$key] = $term;
+				}
+			}
 		}
 
 		$terms = array();
-		foreach ($slugs as $slug) {
-			if (isset($terms_by_slug[$slug])) {
-				$terms[] = $terms_by_slug[$slug];
+		$seen = array();
+		foreach ($requested_terms as $requested_term) {
+			$key = sanitize_title($requested_term);
+			if (isset($terms_by_key[$key])) {
+				$term_id = (int) $terms_by_key[$key]->term_id;
+				if (!isset($seen[$term_id])) {
+					$terms[] = $terms_by_key[$key];
+					$seen[$term_id] = true;
+				}
 			}
 		}
 
 		return $terms;
+	}
+
+	private function term_aliases($term) {
+		$slug = sanitize_title($term->slug);
+		$name = sanitize_title($term->name);
+		$usa_keys = array(
+			'usa',
+			'us',
+			'u-s',
+			'u-s-a',
+			'united-states',
+			'united-states-of-america',
+			'america',
+		);
+
+		if (in_array($slug, $usa_keys, true) || in_array($name, $usa_keys, true)) {
+			return $usa_keys;
+		}
+
+		return array();
 	}
 
 	private function parse_slug_list($value) {

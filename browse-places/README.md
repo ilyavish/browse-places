@@ -36,7 +36,7 @@ Use this in a sidebar shortcode block, widget, template, or page:
 | --- | --- | --- |
 | `taxonomy` | `category` | Use your place taxonomy slug if different. |
 | `title` | `Browse Places` | Widget heading. |
-| `featured` | empty | Comma-separated term slugs to pin at the top. |
+| `featured` | empty | Comma-separated term slugs or names to pin at the top. USA aliases such as `usa`, `us`, and `united-states` resolve to the same matching term. |
 | `hide_roots` | empty | Comma-separated root term slugs to hide and replace with their children. |
 | `max_depth` | `2` | Number of hierarchy levels to display. |
 | `quick_count` | `8` | Number of quick links to show when `featured` is empty. |
