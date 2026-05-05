@@ -17,7 +17,13 @@ Then activate **Browse Places** in WordPress admin.
 Use this in a sidebar shortcode block, widget, template, or page:
 
 ```text
-[browse_places taxonomy="category" title="Browse Places" featured="united-states,italy,france,japan,spain,greece,mexico,united-kingdom,canada,portugal" hide_roots="africa,asia,australia,caribbean,central-america,europe,middle-east,north-america,oceania,south-america,south-pacific,travel"]
+[browse_places taxonomy="category" title="Browse Places" hide_roots="africa,asia,australia,caribbean,central-america,europe,middle-east,north-america,oceania,south-america,south-pacific,travel"]
+```
+
+The default featured countries are curated for a US audience from the actual export slugs:
+
+```text
+usa,canada,mexico,uk,italy,france,japan,spain,iceland,greece,portugal,germany
 ```
 
 ## What It Does
@@ -36,7 +42,7 @@ Use this in a sidebar shortcode block, widget, template, or page:
 | --- | --- | --- |
 | `taxonomy` | `category` | Use your place taxonomy slug if different. |
 | `title` | `Browse Places` | Widget heading. |
-| `featured` | empty | Comma-separated term slugs or names to pin at the top. USA aliases such as `usa`, `us`, and `united-states` resolve to the same matching term. |
+| `featured` | US-audience defaults | Comma-separated term slugs or names to pin at the top. USA aliases such as `usa`, `us`, and `united-states` resolve to the same matching term. |
 | `hide_roots` | empty | Comma-separated root term slugs to hide and replace with their children. |
 | `max_depth` | `2` | Number of hierarchy levels to display. |
 | `quick_count` | `8` | Number of quick links to show when `featured` is empty. |

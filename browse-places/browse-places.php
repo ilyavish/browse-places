@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Browse Places
  * Description: SEO-friendly, mobile-friendly place browser for hierarchical WordPress taxonomies.
- * Version: 1.1.1
+ * Version: 1.2.0
  * Author: Codex
  * License: GPL-2.0-or-later
  * Text Domain: browse-places
@@ -13,7 +13,8 @@ if (!defined('ABSPATH')) {
 }
 
 final class Browse_Places_Plugin {
-	const VERSION = '1.1.1';
+	const VERSION = '1.2.0';
+	const DEFAULT_FEATURED = 'usa,canada,mexico,uk,italy,france,japan,spain,iceland,greece,portugal,germany';
 	const SHORTCODE = 'browse_places';
 
 	public function __construct() {
@@ -50,7 +51,7 @@ final class Browse_Places_Plugin {
 			array(
 				'title' => __('Browse Places', 'browse-places'),
 				'taxonomy' => 'category',
-				'featured' => '',
+				'featured' => self::DEFAULT_FEATURED,
 				'hide_roots' => '',
 				'max_depth' => 2,
 				'hide_empty' => true,
@@ -344,7 +345,7 @@ class Browse_Places_Widget extends WP_Widget {
 	public function widget($args, $instance) {
 		$title = !empty($instance['title']) ? $instance['title'] : __('Browse Places', 'browse-places');
 		$taxonomy = !empty($instance['taxonomy']) ? $instance['taxonomy'] : 'category';
-		$featured = !empty($instance['featured']) ? $instance['featured'] : '';
+		$featured = isset($instance['featured']) && $instance['featured'] !== '' ? $instance['featured'] : Browse_Places_Plugin::DEFAULT_FEATURED;
 		$hide_roots = !empty($instance['hide_roots']) ? $instance['hide_roots'] : '';
 
 		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -364,7 +365,7 @@ class Browse_Places_Widget extends WP_Widget {
 	public function form($instance) {
 		$title = isset($instance['title']) ? $instance['title'] : __('Browse Places', 'browse-places');
 		$taxonomy = isset($instance['taxonomy']) ? $instance['taxonomy'] : 'category';
-		$featured = isset($instance['featured']) ? $instance['featured'] : '';
+		$featured = isset($instance['featured']) ? $instance['featured'] : Browse_Places_Plugin::DEFAULT_FEATURED;
 		$hide_roots = isset($instance['hide_roots']) ? $instance['hide_roots'] : '';
 		?>
 		<p>
