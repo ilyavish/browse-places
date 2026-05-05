@@ -1,6 +1,6 @@
 # Browse Places
 
-Small WordPress plugin for a crawlable, mobile-friendly country/place sidebar.
+Small WordPress plugin for a compact, crawlable, mobile-friendly country/place sidebar.
 
 ## Install
 
@@ -23,7 +23,8 @@ Use this in a sidebar shortcode block, widget, template, or page:
 ## What It Does
 
 - Renders real HTML links server-side, so search engines can crawl the place URLs.
-- Adds lightweight JavaScript search without hiding the links from SEO.
+- Keeps the sidebar compact with quick country links and a collapsed full browser.
+- Adds lightweight JavaScript search inside the full browser without hiding the links from SEO.
 - Lets you hide broad top-level terms like `Europe` or `North America`.
 - Promotes their children, such as `United States`, into the visible list.
 - Shows featured countries first.
@@ -38,6 +39,8 @@ Use this in a sidebar shortcode block, widget, template, or page:
 | `featured` | empty | Comma-separated term slugs to pin at the top. |
 | `hide_roots` | empty | Comma-separated root term slugs to hide and replace with their children. |
 | `max_depth` | `2` | Number of hierarchy levels to display. |
+| `quick_count` | `8` | Number of quick links to show when `featured` is empty. |
+| `browse_label` | `Browse all places` | Label for the collapsed full browser. |
 | `hide_empty` | `true` | Set `false` to show empty terms. |
 | `show_search` | `true` | Set `false` to remove search. |
 | `show_counts` | `true` | Set `false` to hide counts. |

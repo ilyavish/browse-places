@@ -59,12 +59,17 @@
 	text-transform: uppercase;
 }
 
-.browse-places__list {
+.browse-places__list,
+.browse-places__quick-list {
 	display: grid;
 	gap: 0.2rem;
 	list-style: none;
 	margin: 0;
 	padding: 0;
+}
+
+.browse-places__quick-list {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .browse-places__list--nested {
@@ -75,7 +80,9 @@
 
 .browse-places__link,
 .browse-places__summary,
-.browse-places__view {
+.browse-places__view,
+.browse-places__quick-link,
+.browse-places__panel-summary {
 	align-items: center;
 	border-radius: 8px;
 	color: inherit;
@@ -89,8 +96,75 @@
 
 .browse-places__link:hover,
 .browse-places__summary:hover,
-.browse-places__view:hover {
+.browse-places__view:hover,
+.browse-places__quick-link:hover,
+.browse-places__panel-summary:hover {
 	background: var(--bp-soft);
+}
+
+.browse-places__quick-link {
+	background: var(--bp-soft);
+	border: 1px solid var(--bp-border);
+	font-size: 0.92rem;
+	min-height: 42px;
+	padding: 0.5rem 0.55rem;
+}
+
+.browse-places__quick-link .browse-places__count {
+	background: var(--bp-bg);
+}
+
+.browse-places__panel {
+	border: 1px solid var(--bp-border);
+	border-radius: 8px;
+	margin-top: 0.85rem;
+}
+
+.browse-places__panel-summary {
+	cursor: pointer;
+	font-weight: 700;
+	list-style: none;
+	min-height: 44px;
+	padding: 0.6rem 0.7rem;
+}
+
+.browse-places__panel-summary::-webkit-details-marker {
+	display: none;
+}
+
+.browse-places__panel-summary::after {
+	border-bottom: 2px solid currentColor;
+	border-right: 2px solid currentColor;
+	content: "";
+	height: 0.45rem;
+	margin-left: auto;
+	opacity: 0.65;
+	transform: rotate(45deg);
+	transition: transform 160ms ease;
+	width: 0.45rem;
+}
+
+.browse-places__panel[open] > .browse-places__panel-summary::after {
+	transform: rotate(225deg);
+}
+
+.browse-places__panel-count {
+	align-items: center;
+	background: var(--bp-soft);
+	border-radius: 999px;
+	color: var(--bp-muted);
+	display: inline-flex;
+	font-size: 0.78rem;
+	font-weight: 700;
+	line-height: 1;
+	padding: 0.25rem 0.45rem;
+}
+
+.browse-places__panel-body {
+	border-top: 1px solid var(--bp-border);
+	max-height: min(58vh, 430px);
+	overflow: auto;
+	padding: 0.75rem;
 }
 
 .browse-places__details {
@@ -166,8 +240,17 @@
 	}
 
 	.browse-places__link,
-	.browse-places__summary {
+	.browse-places__summary,
+	.browse-places__quick-link {
 		min-height: 46px;
 		padding: 0.6rem 0.65rem;
+	}
+
+	.browse-places__quick-list {
+		grid-template-columns: 1fr;
+	}
+
+	.browse-places__panel-body {
+		max-height: 62vh;
 	}
 }

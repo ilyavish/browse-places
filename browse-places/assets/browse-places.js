@@ -20,11 +20,12 @@
 		}
 
 		var items = Array.prototype.slice.call(browser.querySelectorAll('[data-browse-places-item]'));
+		var panelBody = input.closest('.browse-places__panel-body') || browser;
 		var empty = document.createElement('p');
 		empty.className = 'browse-places__empty';
 		empty.hidden = true;
 		empty.textContent = 'No places found.';
-		browser.appendChild(empty);
+		panelBody.appendChild(empty);
 
 		input.addEventListener('input', function () {
 			var query = normalize(input.value);

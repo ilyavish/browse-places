@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Browse Places
  * Description: SEO-friendly, mobile-friendly place browser for hierarchical WordPress taxonomies.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Codex
  * License: GPL-2.0-or-later
  * Text Domain: browse-places
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 }
 
 final class Browse_Places_Plugin {
-	const VERSION = '1.0.0';
+	const VERSION = '1.1.0';
 	const SHORTCODE = 'browse_places';
 
 	public function __construct() {
@@ -58,7 +58,9 @@ final class Browse_Places_Plugin {
 				'show_counts' => true,
 				'popular_label' => __('Popular', 'browse-places'),
 				'all_label' => __('All Places', 'browse-places'),
+				'browse_label' => __('Browse all places', 'browse-places'),
 				'view_label' => __('View all', 'browse-places'),
+				'quick_count' => 8,
 			),
 			$atts,
 			self::SHORTCODE
@@ -93,7 +95,8 @@ final class Browse_Places_Plugin {
 		$hidden_root_slugs = $this->parse_slug_list($atts['hide_roots']);
 		$top_level_terms = $this->promote_hidden_roots($tree, $hidden_root_slugs);
 		$featured_terms = $this->terms_from_slugs($featured_slugs, $terms_by_id);
-		$featured_ids = array_fill_keys(array_map('intval', wp_list_pluck($featured_terms, 'term_id')), true);
+		$quick_count = max(1, (int) $atts['quick_count']);
+		$quick_terms = !empty($featured_terms) ? $featured_terms : array_slice($top_level_terms, 0, $quick_count);
 		$max_depth = max(1, (int) $atts['max_depth']);
 		$show_counts = $this->to_bool($atts['show_counts']);
 		$show_search = $this->to_bool($atts['show_search']);
@@ -101,46 +104,65 @@ final class Browse_Places_Plugin {
 
 		ob_start();
 		?>
-		<nav id="<?php echo esc_attr($instance_id); ?>" class="browse-places" aria-label="<?php echo esc_attr($atts['title']); ?>">
+		<nav id="<?php echo esc_attr($instance_id); ?>" class="browse-places browse-places--compact" aria-label="<?php echo esc_attr($atts['title']); ?>">
 			<?php if (!empty($atts['title'])) : ?>
 				<h2 class="browse-places__title"><?php echo esc_html($atts['title']); ?></h2>
 			<?php endif; ?>
 
-			<?php if ($show_search) : ?>
-				<label class="browse-places__search">
-					<span class="screen-reader-text"><?php esc_html_e('Search places', 'browse-places'); ?></span>
-					<input type="search" placeholder="<?php esc_attr_e('Search places', 'browse-places'); ?>" autocomplete="off" data-browse-places-search>
-				</label>
-			<?php endif; ?>
-
-			<?php if (!empty($featured_terms)) : ?>
+			<?php if (!empty($quick_terms)) : ?>
 				<section class="browse-places__section" aria-labelledby="<?php echo esc_attr($instance_id . '-popular'); ?>">
 					<h3 id="<?php echo esc_attr($instance_id . '-popular'); ?>" class="browse-places__section-title"><?php echo esc_html($atts['popular_label']); ?></h3>
-					<ul class="browse-places__list browse-places__list--featured">
-						<?php foreach ($featured_terms as $term) : ?>
-							<?php $this->render_term_item($term, $tree, $max_depth, $show_counts, $atts['view_label'], 1); ?>
+					<ul class="browse-places__quick-list">
+						<?php foreach ($quick_terms as $term) : ?>
+							<?php $this->render_quick_item($term, $show_counts); ?>
 						<?php endforeach; ?>
 					</ul>
 				</section>
 			<?php endif; ?>
 
-			<section class="browse-places__section" aria-labelledby="<?php echo esc_attr($instance_id . '-all'); ?>">
-				<h3 id="<?php echo esc_attr($instance_id . '-all'); ?>" class="browse-places__section-title"><?php echo esc_html($atts['all_label']); ?></h3>
-				<ul class="browse-places__list">
-					<?php foreach ($top_level_terms as $term) : ?>
-						<?php
-						if (isset($featured_ids[(int) $term->term_id])) {
-							continue;
-						}
-						$this->render_term_item($term, $tree, $max_depth, $show_counts, $atts['view_label'], 1);
-						?>
-					<?php endforeach; ?>
-				</ul>
-			</section>
+			<details class="browse-places__panel">
+				<summary class="browse-places__panel-summary">
+					<span><?php echo esc_html($atts['browse_label']); ?></span>
+					<span class="browse-places__panel-count"><?php echo esc_html(number_format_i18n(count($top_level_terms))); ?></span>
+				</summary>
+				<div class="browse-places__panel-body">
+					<?php if ($show_search) : ?>
+						<label class="browse-places__search">
+							<span class="screen-reader-text"><?php esc_html_e('Search places', 'browse-places'); ?></span>
+							<input type="search" placeholder="<?php esc_attr_e('Search countries, states, cities', 'browse-places'); ?>" autocomplete="off" data-browse-places-search>
+						</label>
+					<?php endif; ?>
+
+					<section class="browse-places__section" aria-labelledby="<?php echo esc_attr($instance_id . '-all'); ?>">
+						<h3 id="<?php echo esc_attr($instance_id . '-all'); ?>" class="screen-reader-text"><?php echo esc_html($atts['all_label']); ?></h3>
+						<ul class="browse-places__list">
+							<?php foreach ($top_level_terms as $term) : ?>
+								<?php $this->render_term_item($term, $tree, $max_depth, $show_counts, $atts['view_label'], 1); ?>
+							<?php endforeach; ?>
+						</ul>
+					</section>
+				</div>
+			</details>
 		</nav>
 		<?php
 
 		return trim(ob_get_clean());
+	}
+
+	private function render_quick_item($term, $show_counts) {
+		$link = get_term_link($term);
+
+		if (is_wp_error($link)) {
+			return;
+		}
+		?>
+		<li class="browse-places__quick-item">
+			<a class="browse-places__quick-link" href="<?php echo esc_url($link); ?>">
+				<span class="browse-places__name"><?php echo esc_html($term->name); ?></span>
+				<?php $this->render_count($term, $show_counts); ?>
+			</a>
+		</li>
+		<?php
 	}
 
 	private function render_term_item($term, $tree, $max_depth, $show_counts, $view_label, $depth) {
